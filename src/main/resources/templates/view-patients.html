@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Patient Records</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e3a8a,#2563eb);
+    min-height:100vh;
+    padding:40px 0;
+}
+
+.dashboard-card{
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+.header-box{
+    background:linear-gradient(135deg,#2563eb,#1e40af);
+    color:white;
+    border-radius:20px;
+    padding:25px;
+    margin-bottom:25px;
+}
+
+.header-box h2{
+    margin:0;
+    font-weight:700;
+}
+
+.stats-card{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    color:white;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:25px;
+}
+
+.table{
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.table thead{
+    background:#1e3a8a;
+    color:white;
+}
+
+.table tbody tr:hover{
+    background:#f8fafc;
+    transition:.3s;
+}
+
+.btn-action{
+    border-radius:10px;
+    font-weight:600;
+}
+
+.badge-low{
+    background:#22c55e;
+    color:white;
+    padding:8px 12px;
+    border-radius:20px;
+}
+
+.badge-medium{
+    background:#f59e0b;
+    color:white;
+    padding:8px 12px;
+    border-radius:20px;
+}
+
+.badge-high{
+    background:#ef4444;
+    color:white;
+    padding:8px 12px;
+    border-radius:20px;
+}
+
+.search-box{
+    margin-bottom:20px;
+}
+
+.search-box input{
+    border-radius:12px;
+    padding:12px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header-box">
+    <h2>
+        <i class="fa-solid fa-heart-pulse"></i>
+        Health Prediction Dashboard
+    </h2>
+    <p class="mb-0">
+        Manage patient records and AI health predictions
+    </p>
+</div>
+
+<div class="dashboard-card">
+
+<div class="stats-card">
+    <h4>
+        <i class="fa-solid fa-users"></i>
+        Total Patients:
+        <span th:text="${#lists.size(patients)}"></span>
+    </h4>
+</div>
+
+<div class="d-flex justify-content-between mb-3">
+
+<a href="/add" class="btn btn-success btn-action">
+    <i class="fa-solid fa-user-plus"></i>
+    Add Patient
+</a>
+<a href="/"
+class="btn btn-primary btn-custom">
+    <i class="fa-solid fa-house"></i>
+    Home
+</a>
+<input type="text"
+       id="searchInput"
+       class="form-control w-25"
+       placeholder="Search Patient...">
+
+</div>
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover align-middle">
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Glucose</th>
+<th>Haemoglobin</th>
+<th>Cholesterol</th>
+<th>Prediction</th>
+<th>Edit</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody id="patientTable">
+
+<tr th:each="patient : ${patients}">
+
+<td th:text="${patient.id}"></td>
+
+<td th:text="${patient.fullName}"></td>
+
+<td th:text="${patient.email}"></td>
+
+<td th:text="${patient.glucose}"></td>
+
+<td th:text="${patient.haemoglobin}"></td>
+
+<td th:text="${patient.cholesterol}"></td>
+
+<td>
+
+<span th:if="${#strings.contains(patient.remarks,'Low')}"
+      class="badge-low"
+      th:text="${patient.remarks}">
+</span>
+
+<span th:if="${#strings.contains(patient.remarks,'Medium')}"
+      class="badge-medium"
+      th:text="${patient.remarks}">
+</span>
+
+<span th:if="${#strings.contains(patient.remarks,'High')}"
+      class="badge-high"
+      th:text="${patient.remarks}">
+</span>
+
+</td>
+
+<td>
+<a th:href="@{/edit/{id}(id=${patient.id})}"
+   class="btn btn-warning btn-sm">
+   <i class="fa-solid fa-pen"></i>
+</a>
+</td>
+
+<td>
+<a th:href="@{/delete/{id}(id=${patient.id})}"
+   class="btn btn-danger btn-sm"
+   onclick="return confirm('Are you sure you want to delete this patient?')">
+   <i class="fa-solid fa-trash"></i>
+</a>
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+document.getElementById("searchInput").addEventListener("keyup", function() {
+
+let filter = this.value.toLowerCase();
+
+let rows = document.querySelectorAll("#patientTable tr");
+
+rows.forEach(row => {
+
+let text = row.innerText.toLowerCase();
+
+row.style.display =
+text.includes(filter) ? "" : "none";
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
